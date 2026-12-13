@@ -4,6 +4,10 @@
 <p align="center">Projeto acadêmico de Controle II — UFERSA, 2026</p>
 
 <p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=rect&color=0:7952A3,100:C4A8E8&height=3" width="100%" alt="Divisor"/>
+</p>
+
+<p align="center">
   <img src="https://img.shields.io/badge/ESP32-000000?style=flat-square&amp;logo=espressif&amp;logoColor=white" alt="ESP32"/>
   <img src="https://img.shields.io/badge/C%2B%2B-00599C?style=flat-square&amp;logo=cplusplus&amp;logoColor=white" alt="C++"/>
   <img src="https://img.shields.io/badge/Arduino-00979D?style=flat-square&amp;logo=arduino&amp;logoColor=white" alt="Arduino"/>
@@ -159,30 +163,15 @@ A implementação inclui derivada a partir da velocidade estimada, integral com 
 
 A interface serial permite monitorar estados e exportar registros do controlador, incluindo ângulo, erro, velocidade angular, aceleração de comando e saturação. O modo SIM calcula o controle sem acionar o motor e não constitui uma simulação dinâmica da planta.
 
-### Pinagem lógica
-
-<table align="center">
-  <thead><tr><th>Periférico / sinal</th><th>GPIO</th></tr></thead>
-  <tbody>
-    <tr><td>Encoder A</td><td align="center">32</td></tr>
-    <tr><td>Encoder B</td><td align="center">33</td></tr>
-    <tr><td>A4988 — STEP</td><td align="center">25</td></tr>
-    <tr><td>A4988 — DIR</td><td align="center">26</td></tr>
-    <tr><td>A4988 — EN</td><td align="center">27</td></tr>
-  </tbody>
-</table>
-
-A tabela documenta as definições do código-fonte; não representa um esquema completo de alimentação e conexão elétrica.
-
 [Consultar o código-fonte do firmware](firmware/Pendulo_Final/Pendulo_Final.ino).
 
 ## Resultados e limitações
 
-Nos ensaios acadêmicos, a configuração selecionada apresentou o melhor comportamento entre as versões testadas e conseguiu manter a haste equilibrada próxima à posição vertical superior, conforme relatado no trabalho. Esse resultado corresponde ao funcionamento conjunto do controlador, da eletrônica de acionamento e da bancada mecânica.
+Nos ensaios experimentais, o controlador PID conseguiu manter o pêndulo equilibrado próximo à posição vertical superior, apresentando o melhor desempenho entre as configurações testadas.
 
-A avaliação física foi qualitativa, sem registros temporais suficientes para quantificar a duração do equilíbrio, o erro angular, o sobressinal, a acomodação ou a robustez experimental. O modelo simplificado não representa toda a dinâmica acoplada da bancada, incluindo efeitos de atrito, saturação e acionamento discreto.
+Os resultados numéricos correspondem à simulação do modelo linearizado, enquanto a avaliação experimental foi qualitativa.
 
-> **Segurança:** este firmware de demonstração não foi revalidado em hardware na preparação do repositório. O modo LIVRE admite reinício automático após uma parada; STOP não deve ser interpretado como bloqueio permanente do movimento. Os limites de software não substituem proteções independentes. O projeto não é apresentado como sistema validado para operação autônoma.
+> **Segurança:** protótipo acadêmico sem nova compilação ou revalidação em bancada nesta revisão e sem validação para operação autônoma. No modo LIVRE, STOP não impede o reinício automático. As proteções por software não substituem proteções independentes de hardware.
 
 ## Reprodução da análise
 
@@ -194,7 +183,7 @@ pip install -r simulacao/requirements.txt
 python simulacao/reproduzir_graficos.py
 ```
 
-O código embarcado foi preservado a partir da entrega acadêmica e utiliza o ecossistema Arduino para ESP32. Não foi realizada nova compilação do firmware nesta revisão.
+O firmware foi desenvolvido em C++ utilizando o framework Arduino para ESP32.
 
 ## Estrutura do repositório
 
@@ -213,6 +202,8 @@ MIT OpenCourseWare — *2.004 Systems Modeling and Control II*, Fall 2007, Probl
 
 ## Autoria
 
-**Stheffany da Câmara Guilhermino** — [GitHub](https://github.com/cstherg)
+**Stheffany da Câmara Guilhermino**
 
-Projeto desenvolvido na disciplina de Controle II, Universidade Federal Rural do Semi-Árido (UFERSA), professor Cecílio Martins, 2026.
+Projeto desenvolvido na disciplina de Controle II — Universidade Federal Rural do Semi-Árido (UFERSA), 2026.
+
+Professor: Cecílio Martins.
