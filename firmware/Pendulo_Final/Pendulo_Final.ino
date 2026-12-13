@@ -1,11 +1,3 @@
-/*
- * Pendulo - ESP32 | Controle II
- * Encoder: 0 graus para baixo; 180 graus no equilibrio superior.
- * Fluxo: encoder -> erro -> PID -> aceleracao -> velocidade -> pulsos STEP.
- * Comandos principais (Serial 115200): Z, BASEZERO, SIGN+/-, ARMAR, I,
- * AUTO, LIVRE, TRAVAR, P/STOP, STATUS e DADOS.
- */
-
 #include <Arduino.h>
 #include <math.h>
 #include <string.h>
