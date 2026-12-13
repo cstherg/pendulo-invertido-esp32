@@ -1,5 +1,4 @@
 %% PENDULO INVERTIDO - ANALISE DO PID
-% Controle II
 % Analise teorica com os mesmos ganhos utilizados no firmware.
 % O degrau normalizado representa pequenas variacoes perto do topo.
 
@@ -40,7 +39,6 @@ Gc = tf([Kd Kp Ki], [1 0]);
 Gma = Gc*G;
 
 % Malha fechada com realimentacao unitaria negativa.
-% Forma explicita, preservando o terceiro polo e os dois zeros.
 H = tf([Kd Kp Ki], [J Kd (Kp-q) Ki]);
 
 %% 4. POLOS E ZEROS
@@ -101,7 +99,6 @@ limiteInferior = valorFinal - tolerancia;
 indicesFora = find(abs(y-valorFinal) > tolerancia);
 
 % Primeiro ponto depois da ultima saida da faixa.
-% A permanencia e verificada ate o fim da janela simulada.
 if isempty(indicesFora)
     Ts = t(1);
 elseif indicesFora(end) < numel(t)
