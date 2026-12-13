@@ -1,7 +1,7 @@
 <h1 align="center">Pêndulo Invertido com ESP32</h1>
 
 <p align="center"><b>Sistemas de Controle · Modelagem Dinâmica · Controle PID · Sistemas Embarcados</b></p>
-<p align="center">Projeto individual de Controle II — UFERSA, 2026</p>
+<p align="center">Projeto acadêmico de Controle II — UFERSA, 2026</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/ESP32-000000?style=flat-square&amp;logo=espressif&amp;logoColor=white" alt="ESP32"/>
@@ -13,9 +13,11 @@
 
 ## Sobre o projeto
 
-Estudo da estabilização de um pêndulo invertido rotacional (tipo Furuta), integrando modelagem matemática, análise de estabilidade pelo lugar geométrico das raízes (LGR), simulação e implementação de um controlador PID em ESP32.
+Desenvolvimento de um sistema de controle para estabilização de um pêndulo invertido rotacional (tipo Furuta), utilizando ESP32 e controlador PID.
 
-O trabalho foi desenvolvido individualmente na disciplina de Controle II, com análise do modelo linearizado em torno da posição vertical superior e ensaios de controle na bancada acadêmica.
+O objetivo é manter a haste em equilíbrio na posição vertical superior após seu posicionamento manual. A realimentação angular permite ao controlador comandar o movimento da base para corrigir os desvios em relação ao ponto de equilíbrio instável. O projeto concentra-se na estabilização próxima dessa posição, sem implementar a elevação automática da haste (swing-up).
+
+O trabalho integra modelagem matemática, linearização, análise de estabilidade pelo lugar geométrico das raízes (LGR), simulação em MATLAB e implementação embarcada, com ensaios em bancada acadêmica.
 
 <table align="center">
   <thead><tr><th>Etapa</th><th>Implementação</th></tr></thead>
@@ -35,7 +37,7 @@ O trabalho foi desenvolvido individualmente na disciplina de Controle II, com an
   <img src="assets/arquitetura_sistema.png" width="800" alt="Fluxo funcional: encoder, ESP32, driver A4988, bancada e realimentação angular"/>
 </p>
 
-O firmware estima a posição e a velocidade angular da haste, calcula o esforço de controle e o converte em uma referência de aceleração do motor. A integração dessa referência gera a velocidade de comando e os pulsos de passo. O movimento da haste é realimentado pelo encoder.
+O encoder mede a posição angular da haste. O ESP32 estima a velocidade angular e calcula o esforço de controle a partir do erro em relação à posição vertical superior. Esse esforço é convertido em uma referência de aceleração do motor, integrada para gerar a velocidade de comando e os pulsos de passo. O movimento da base busca compensar os desvios da haste, fechando a malha de realimentação angular.
 
 ## Protótipo
 
@@ -49,7 +51,7 @@ O firmware estima a posição e a velocidade angular da haste, calcula o esforç
 
 ### Linearização do pêndulo
 
-A convenção angular do firmware adota 0° na posição inferior e 180° na posição superior. Definindo o deslocamento local em torno do topo como $\varphi = \theta - \pi$, com ângulos expressos em radianos, o modelo de referência considera pequenas perturbações:
+A convenção angular do firmware adota 0° na posição inferior e 180° na posição superior. Definindo o deslocamento local em torno do topo como $\varphi = \theta - \pi$, com ângulos expressos em radianos, o modelo de referência considera pequenas perturbações e aproxima a haste por uma massa concentrada a uma distância $l$ do pivô:
 
 $$J\ddot{\varphi}-q\varphi=\tau,\qquad J=ml^2,\qquad q=mgl$$
 
@@ -78,7 +80,9 @@ O controlador contínuo ideal foi representado por:
 
 $$C(s)=K\frac{s^2+zs+1{,}5z^2}{s}=K_p+\frac{K_i}{s}+K_ds$$
 
-A análise pelo LGR verifica as condições de ângulo e módulo para a sintonia empregada nos ensaios, com $K=0{,}015601$ e $z=5{,}9888$. Os ganhos correspondentes são:
+A sintonia foi selecionada pelo comportamento observado nos ensaios de bancada. A análise pelo LGR parte do polo complexo correspondente a essa configuração, $s_d=-0{,}9521+j7{,}6181$, e verifica sua coerência com as condições de ângulo (−180°) e módulo (1).
+
+Para $z=5{,}9888$, os zeros do PID estão em aproximadamente −2,9944 ± j6,6957. A condição de módulo fornece $K=0{,}015601$. Os ganhos são calculados pelas relações $K_p=Kz$, $K_i=1{,}5Kz^2$ e $K_d=K$:
 
 <table align="center">
   <thead><tr><th>Ganho</th><th>Valor</th></tr></thead>
@@ -101,7 +105,7 @@ Os polos de malha fechada são aproximadamente −19,920 e −0,9521 ± j7,6181.
 
 ### Resposta teórica ao degrau
 
-A função de transferência completa foi simulada no MATLAB, preservando os três polos e os dois zeros. Os gráficos apresentados neste repositório foram reproduzidos numericamente em Python a partir dos mesmos parâmetros.
+A resposta ao degrau do modelo completo, calculada no MATLAB, considera os três polos e os dois zeros do sistema em malha fechada. Os gráficos apresentados neste repositório foram reproduzidos numericamente em Python a partir dos mesmos parâmetros.
 
 <p align="center">
   <img src="assets/resposta_degrau.png" width="800" alt="Resposta ao degrau normalizado com sobressinal de 46,61% e acomodação em 3,55 segundos"/>
@@ -118,7 +122,7 @@ A função de transferência completa foi simulada no MATLAB, preservando os tr�
   </tbody>
 </table>
 
-Esses resultados descrevem a resposta matemática a um degrau normalizado, não uma medição da resposta da bancada nem uma referência de rotação de 1 rad aplicada fisicamente.
+O modelo apresenta resposta oscilatória amortecida, com sobressinal e convergência ao valor final. Trata-se de um ensaio matemático normalizado, não de uma medição da bancada.
 
 ## Implementação embarcada
 
@@ -174,9 +178,9 @@ A tabela documenta as definições do código-fonte; não representa um esquema 
 
 ## Resultados e limitações
 
-Nos ensaios acadêmicos, a sintonia selecionada apresentou comportamento de estabilização próximo à posição vertical superior, conforme relatado no trabalho. A análise da malha fechada ideal confirma polos no semiplano esquerdo, enquanto a simulação caracteriza sua resposta transitória.
+Nos ensaios acadêmicos, a configuração selecionada apresentou o melhor comportamento entre as versões testadas e conseguiu manter a haste equilibrada próxima à posição vertical superior, conforme relatado no trabalho. Esse resultado corresponde ao funcionamento conjunto do controlador, da eletrônica de acionamento e da bancada mecânica.
 
-A avaliação física foi qualitativa: não foram disponibilizadas séries temporais suficientes para determinar sobressinal, tempo de acomodação, rejeição de perturbações ou robustez experimental. O modelo simplificado não inclui toda a dinâmica da base rotacional, o atrito, a saturação e a dinâmica discreta do acionamento. As métricas simuladas não devem ser interpretadas como desempenho experimental.
+A avaliação física foi qualitativa, sem registros temporais suficientes para quantificar a duração do equilíbrio, o erro angular, o sobressinal, a acomodação ou a robustez experimental. O modelo simplificado não representa toda a dinâmica acoplada da bancada, incluindo efeitos de atrito, saturação e acionamento discreto.
 
 > **Segurança:** este firmware de demonstração não foi revalidado em hardware na preparação do repositório. O modo LIVRE admite reinício automático após uma parada; STOP não deve ser interpretado como bloqueio permanente do movimento. Os limites de software não substituem proteções independentes. O projeto não é apresentado como sistema validado para operação autônoma.
 
@@ -205,10 +209,10 @@ O código embarcado foi preservado a partir da entrega acadêmica e utiliza o ec
 
 ## Referência
 
-MIT OpenCourseWare — *2.004 Systems Modeling and Control II*, Fall 2007, Problem Set #10 (solução). Referência didática adotada na modelagem. [Material original](https://ocw.mit.edu/courses/2-004-systems-modeling-and-control-ii-fall-2007/sol10.pdf).
+MIT OpenCourseWare — *2.004 Systems Modeling and Control II*, Fall 2007, Problem Set #10 (solução). Referência didática para a modelagem e a aplicação das condições de ângulo e módulo, adaptadas à estrutura PID utilizada. [Material original](https://ocw.mit.edu/courses/2-004-systems-modeling-and-control-ii-fall-2007/sol10.pdf).
 
 ## Autoria
 
 **Stheffany da Câmara Guilhermino** — [GitHub](https://github.com/cstherg)
 
-Projeto individual desenvolvido na disciplina de Controle II, Universidade Federal Rural do Semi-Árido (UFERSA), professor Cecílio Martins, 2026.
+Projeto desenvolvido na disciplina de Controle II, Universidade Federal Rural do Semi-Árido (UFERSA), professor Cecílio Martins, 2026.
